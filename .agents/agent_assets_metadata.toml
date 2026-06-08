@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "5B1daoy2RVIr70m7UnFXl"
+uri = "file://artifacts/mobile/assets/images/icon.png"
+type = "image"
+title = "fitness tracker app icon"
