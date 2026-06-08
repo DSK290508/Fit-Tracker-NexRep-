@@ -1,5 +1,5 @@
-import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { Check, CheckCircle } from "lucide-react-native";
 import React, { useRef, useState } from "react";
 import {
   Platform,
@@ -114,10 +114,13 @@ export default function LogScreen() {
           <View
             style={[
               styles.successBanner,
-              { backgroundColor: colors.secondary, borderColor: colors.primary },
+              {
+                backgroundColor: colors.secondary,
+                borderColor: colors.primary,
+              },
             ]}
           >
-            <Feather name="check-circle" size={18} color={colors.primary} />
+            <CheckCircle size={18} color={colors.primary} />
             <Text style={[styles.successText, { color: colors.primary }]}>
               Workout logged successfully!
             </Text>
@@ -135,13 +138,9 @@ export default function LogScreen() {
                 styles.quickChip,
                 {
                   backgroundColor:
-                    form.activityName === act
-                      ? colors.primary
-                      : colors.card,
+                    form.activityName === act ? colors.primary : colors.card,
                   borderColor:
-                    form.activityName === act
-                      ? colors.primary
-                      : colors.border,
+                    form.activityName === act ? colors.primary : colors.border,
                 },
               ]}
               onPress={() => {
@@ -252,17 +251,15 @@ export default function LogScreen() {
         <TouchableOpacity
           style={[
             styles.submitBtn,
-            { backgroundColor: submitting ? colors.secondary : colors.primary },
+            {
+              backgroundColor: submitting ? colors.secondary : colors.primary,
+            },
           ]}
           onPress={handleSubmit}
           activeOpacity={0.85}
           disabled={submitting}
         >
-          <Feather
-            name="check"
-            size={20}
-            color={colors.primaryForeground}
-          />
+          <Check size={20} color={colors.primaryForeground} />
           <Text style={[styles.submitText, { color: colors.primaryForeground }]}>
             {submitting ? "Saving..." : "Log Workout"}
           </Text>

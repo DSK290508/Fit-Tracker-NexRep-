@@ -1,11 +1,28 @@
-import { Feather } from "@expo/vector-icons";
+import {
+  Activity,
+  Clock,
+  Flame,
+  Heart,
+  TrendingUp,
+  Zap,
+  type LucideIcon,
+} from "lucide-react-native";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { useColors } from "@/hooks/useColors";
 
+const ICON_MAP: Record<string, LucideIcon> = {
+  activity: Activity,
+  clock: Clock,
+  zap: Zap,
+  flame: Flame,
+  heart: Heart,
+  "trending-up": TrendingUp,
+};
+
 interface StatCardProps {
-  icon: keyof typeof Feather.glyphMap;
+  icon: keyof typeof ICON_MAP;
   value: string | number;
   label: string;
   accent?: boolean;
@@ -13,6 +30,7 @@ interface StatCardProps {
 
 export function StatCard({ icon, value, label, accent }: StatCardProps) {
   const colors = useColors();
+  const IconComponent = ICON_MAP[icon] ?? Activity;
 
   return (
     <View
@@ -34,8 +52,7 @@ export function StatCard({ icon, value, label, accent }: StatCardProps) {
           },
         ]}
       >
-        <Feather
-          name={icon}
+        <IconComponent
           size={18}
           color={accent ? colors.primaryForeground : colors.primary}
         />

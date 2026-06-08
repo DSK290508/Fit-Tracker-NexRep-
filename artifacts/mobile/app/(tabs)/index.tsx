@@ -1,9 +1,8 @@
-import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { Activity, Clock, Plus, Zap } from "lucide-react-native";
 import React from "react";
 import {
   ActivityIndicator,
-  FlatList,
   Platform,
   ScrollView,
   StyleSheet,
@@ -43,9 +42,7 @@ export default function DashboardScreen() {
 
   if (isLoading) {
     return (
-      <View
-        style={[styles.centered, { backgroundColor: colors.background }]}
-      >
+      <View style={[styles.centered, { backgroundColor: colors.background }]}>
         <ActivityIndicator color={colors.primary} />
       </View>
     );
@@ -74,7 +71,7 @@ export default function DashboardScreen() {
             onPress={() => router.push("/(tabs)/log")}
             activeOpacity={0.8}
           >
-            <Feather name="plus" size={22} color={colors.primaryForeground} />
+            <Plus size={22} color={colors.primaryForeground} />
           </TouchableOpacity>
         </View>
 
@@ -105,7 +102,7 @@ export default function DashboardScreen() {
               { backgroundColor: colors.card, borderColor: colors.border },
             ]}
           >
-            <Feather name="activity" size={36} color={colors.mutedForeground} />
+            <Activity size={36} color={colors.mutedForeground} />
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
               No workouts yet
             </Text>
@@ -130,9 +127,7 @@ export default function DashboardScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   centered: { flex: 1, alignItems: "center", justifyContent: "center" },
-  scroll: {
-    paddingHorizontal: 20,
-  },
+  scroll: { paddingHorizontal: 20 },
   header: {
     flexDirection: "row",
     alignItems: "center",

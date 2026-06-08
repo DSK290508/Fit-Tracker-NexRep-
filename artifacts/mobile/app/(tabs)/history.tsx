@@ -1,8 +1,7 @@
-import { Feather } from "@expo/vector-icons";
+import { Calendar, Clock, Zap } from "lucide-react-native";
 import React, { useMemo } from "react";
 import {
   ActivityIndicator,
-  FlatList,
   Platform,
   SectionList,
   StyleSheet,
@@ -25,7 +24,9 @@ interface Section {
 
 function formatSectionDate(dateStr: string) {
   const today = new Date().toISOString().split("T")[0];
-  const yesterday = new Date(Date.now() - 86400000).toISOString().split("T")[0];
+  const yesterday = new Date(Date.now() - 86400000)
+    .toISOString()
+    .split("T")[0];
   if (dateStr === today) return "Today";
   if (dateStr === yesterday) return "Yesterday";
   return new Date(dateStr + "T00:00:00").toLocaleDateString("en-US", {
@@ -89,11 +90,7 @@ export default function HistoryScreen() {
               { backgroundColor: colors.card, borderColor: colors.border },
             ]}
           >
-            <Feather
-              name="calendar"
-              size={36}
-              color={colors.mutedForeground}
-            />
+            <Calendar size={36} color={colors.mutedForeground} />
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
               No history yet
             </Text>
@@ -104,26 +101,26 @@ export default function HistoryScreen() {
         }
         renderSectionHeader={({ section }) => (
           <View style={styles.sectionHeader}>
-            <Text
-              style={[styles.sectionTitle, { color: colors.foreground }]}
-            >
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
               {section.title}
             </Text>
             <View style={styles.sectionMeta}>
-              <Feather
-                name="clock"
-                size={11}
-                color={colors.mutedForeground}
-              />
+              <Clock size={11} color={colors.mutedForeground} />
               <Text
-                style={[styles.sectionMetaText, { color: colors.mutedForeground }]}
+                style={[
+                  styles.sectionMetaText,
+                  { color: colors.mutedForeground },
+                ]}
               >
                 {section.totalMinutes} min
               </Text>
               <Text style={{ color: colors.border }}> · </Text>
-              <Feather name="zap" size={11} color={colors.mutedForeground} />
+              <Zap size={11} color={colors.mutedForeground} />
               <Text
-                style={[styles.sectionMetaText, { color: colors.mutedForeground }]}
+                style={[
+                  styles.sectionMetaText,
+                  { color: colors.mutedForeground },
+                ]}
               >
                 {section.totalCalories} kcal
               </Text>

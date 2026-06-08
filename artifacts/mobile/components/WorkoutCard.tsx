@@ -1,5 +1,16 @@
-import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import {
+  Activity,
+  Clock,
+  Droplet,
+  Heart,
+  MapPin,
+  TrendingUp,
+  Trash2,
+  Wind,
+  Zap,
+  type LucideIcon,
+} from "lucide-react-native";
 import React from "react";
 import {
   Alert,
@@ -17,24 +28,24 @@ interface WorkoutCardProps {
   onDelete: (id: string) => void;
 }
 
-const ACTIVITY_ICONS: Record<string, keyof typeof Feather.glyphMap> = {
-  running: "activity",
-  run: "activity",
-  cycling: "wind",
-  cycle: "wind",
-  bike: "wind",
-  swimming: "droplet",
-  swim: "droplet",
-  yoga: "heart",
-  weights: "trending-up",
-  gym: "trending-up",
-  walking: "map",
-  walk: "map",
-  hiit: "zap",
-  default: "activity",
+const ACTIVITY_ICONS: Record<string, LucideIcon> = {
+  running: Activity,
+  run: Activity,
+  cycling: Wind,
+  cycle: Wind,
+  bike: Wind,
+  swimming: Droplet,
+  swim: Droplet,
+  yoga: Heart,
+  weights: TrendingUp,
+  gym: TrendingUp,
+  walking: MapPin,
+  walk: MapPin,
+  hiit: Zap,
+  default: Activity,
 };
 
-function getActivityIcon(name: string): keyof typeof Feather.glyphMap {
+function getActivityIcon(name: string): LucideIcon {
   const lower = name.toLowerCase();
   for (const key of Object.keys(ACTIVITY_ICONS)) {
     if (lower.includes(key)) return ACTIVITY_ICONS[key];
@@ -49,7 +60,7 @@ function formatTime(iso: string) {
 
 export function WorkoutCard({ workout, onDelete }: WorkoutCardProps) {
   const colors = useColors();
-  const icon = getActivityIcon(workout.activityName);
+  const IconComponent = getActivityIcon(workout.activityName);
 
   const handleDelete = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -73,7 +84,7 @@ export function WorkoutCard({ workout, onDelete }: WorkoutCardProps) {
       <View
         style={[styles.iconWrap, { backgroundColor: colors.secondary + "55" }]}
       >
-        <Feather name={icon} size={20} color={colors.primary} />
+        <IconComponent size={20} color={colors.primary} />
       </View>
       <View style={styles.content}>
         <Text
@@ -84,14 +95,14 @@ export function WorkoutCard({ workout, onDelete }: WorkoutCardProps) {
         </Text>
         <View style={styles.meta}>
           <View style={styles.metaItem}>
-            <Feather name="clock" size={12} color={colors.mutedForeground} />
+            <Clock size={12} color={colors.mutedForeground} />
             <Text style={[styles.metaText, { color: colors.mutedForeground }]}>
               {workout.duration} min
             </Text>
           </View>
           <View style={styles.metaDot} />
           <View style={styles.metaItem}>
-            <Feather name="zap" size={12} color={colors.mutedForeground} />
+            <Zap size={12} color={colors.mutedForeground} />
             <Text style={[styles.metaText, { color: colors.mutedForeground }]}>
               {workout.caloriesBurned} kcal
             </Text>
@@ -103,7 +114,7 @@ export function WorkoutCard({ workout, onDelete }: WorkoutCardProps) {
         </View>
       </View>
       <TouchableOpacity onPress={handleDelete} style={styles.deleteBtn} hitSlop={8}>
-        <Feather name="trash-2" size={16} color={colors.mutedForeground} />
+        <Trash2 size={16} color={colors.mutedForeground} />
       </TouchableOpacity>
     </View>
   );
