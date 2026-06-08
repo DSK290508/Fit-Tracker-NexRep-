@@ -1,6 +1,6 @@
 import * as Haptics from "expo-haptics";
 import React from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { AnimatedPressable } from "@/components/AnimatedPressable";
 import { useColors } from "@/hooks/useColors";
@@ -21,14 +21,7 @@ export function WorkoutCard({ workout, onDelete }: WorkoutCardProps) {
 
   const handleDelete = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    Alert.alert("Delete Workout", "Remove this entry?", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Delete",
-        style: "destructive",
-        onPress: () => onDelete(workout.id),
-      },
-    ]);
+    onDelete(workout.id);
   };
 
   return (
