@@ -2,6 +2,7 @@ import * as Haptics from "expo-haptics";
 import React, { useRef, useState } from "react";
 import {
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -11,13 +12,16 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AnimatedPressable } from "@/components/AnimatedPressable";
+import { CATEGORIES, CATEGORY_COLORS, PRESETS } from "@/constants/categories";
 import { useWorkouts } from "@/context/WorkoutsContext";
 import { useColors } from "@/hooks/useColors";
+import { WorkoutCategory } from "@/types/workout";
 
 interface FormState {
   activityName: string;
   duration: string;
   caloriesBurned: string;
+  category: WorkoutCategory;
 }
 
 interface FieldError {
@@ -25,16 +29,6 @@ interface FieldError {
   duration?: string;
   caloriesBurned?: string;
 }
-
-const QUICK_ACTIVITIES = [
-  "Running",
-  "Cycling",
-  "Swimming",
-  "HIIT",
-  "Yoga",
-  "Walking",
-  "Weights",
-];
 
 export default function LogScreen() {
   const colors = useColors();
@@ -45,6 +39,7 @@ export default function LogScreen() {
     activityName: "",
     duration: "",
     caloriesBurned: "",
+    category: "Cardio",
   });
   const [errors, setErrors] = useState<FieldError>({});
   const [success, setSuccess] = useState(false);
@@ -57,17 +52,11 @@ export default function LogScreen() {
 
   function validate(): boolean {
     const newErrors: FieldError = {};
-    if (!form.activityName.trim()) {
-      newErrors.activityName = "Activity name is required";
-    }
+    if (!form.activityName.trim()) newErrors.activityName = "Activity name is required";
     const dur = Number(form.duration);
-    if (!form.duration || isNaN(dur) || dur <= 0) {
-      newErrors.duration = "Enter a valid duration";
-    }
+    if (!form.duration || isNaN(dur) || dur <= 0) newErrors.duration = "Enter a valid duration";
     const cal = Number(form.caloriesBurned);
-    if (!form.caloriesBurned || isNaN(cal) || cal < 0) {
-      newErrors.caloriesBurned = "Enter valid calories";
-    }
+    if (!form.caloriesBurned || isNaN(cal) || cal < 0) newErrors.caloriesBurned = "Enter valid calories";
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   }
@@ -82,10 +71,11 @@ export default function LogScreen() {
       activityName: form.activityName.trim(),
       duration: Number(form.duration),
       caloriesBurned: Number(form.caloriesBurned),
+      category: form.category,
     });
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setSuccess(true);
-    setForm({ activityName: "", duration: "", caloriesBurned: "" });
+    setForm({ activityName: "", duration: "", caloriesBurned: "", category: "Cardio" });
     setErrors({});
     setSubmitting(false);
     setTimeout(() => setSuccess(false), 2500);
@@ -113,10 +103,7 @@ export default function LogScreen() {
           <View
             style={[
               styles.successBanner,
-              {
-                backgroundColor: colors.secondary,
-                borderColor: colors.primary,
-              },
+              { backgroundColor: colors.secondary, borderColor: colors.primary },
             ]}
           >
             <Text style={[styles.successText, { color: colors.primary }]}>
@@ -125,41 +112,98 @@ export default function LogScreen() {
           </View>
         )}
 
-        <Text style={[styles.quickLabel, { color: colors.mutedForeground }]}>
-          Quick select
+        <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>
+          Quick presets
         </Text>
-        <View style={styles.quickRow}>
-          {QUICK_ACTIVITIES.map((act) => (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.presetsRow}
+        >
+          {PRESETS.map((preset) => (
             <AnimatedPressable
-              key={act}
+              key={preset.label}
               style={[
-                styles.quickChip,
+                styles.presetCard,
                 {
-                  backgroundColor:
-                    form.activityName === act ? colors.primary : colors.card,
+                  backgroundColor: colors.card,
                   borderColor:
-                    form.activityName === act ? colors.primary : colors.border,
+                    form.activityName === preset.activityName
+                      ? CATEGORY_COLORS[preset.category]
+                      : colors.border,
+                  borderWidth:
+                    form.activityName === preset.activityName ? 2 : 1,
                 },
               ]}
               onPress={() => {
                 Haptics.selectionAsync();
-                setForm((f) => ({ ...f, activityName: act }));
-                setErrors((e) => ({ ...e, activityName: undefined }));
+                setForm({
+                  activityName: preset.activityName,
+                  duration: String(preset.duration),
+                  caloriesBurned: String(preset.caloriesBurned),
+                  category: preset.category,
+                });
+                setErrors({});
               }}
               scaleDown={0.91}
             >
+              <View
+                style={[
+                  styles.presetDot,
+                  { backgroundColor: CATEGORY_COLORS[preset.category] },
+                ]}
+              />
+              <Text
+                style={[styles.presetName, { color: colors.foreground }]}
+                numberOfLines={1}
+              >
+                {preset.label}
+              </Text>
+              <Text
+                style={[styles.presetMeta, { color: colors.mutedForeground }]}
+              >
+                {preset.duration}m · {preset.caloriesBurned}kcal
+              </Text>
+            </AnimatedPressable>
+          ))}
+        </ScrollView>
+
+        <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>
+          Category
+        </Text>
+        <View style={styles.categoryRow}>
+          {CATEGORIES.map((cat) => (
+            <AnimatedPressable
+              key={cat}
+              style={[
+                styles.catChip,
+                {
+                  backgroundColor:
+                    form.category === cat
+                      ? CATEGORY_COLORS[cat]
+                      : colors.card,
+                  borderColor:
+                    form.category === cat
+                      ? CATEGORY_COLORS[cat]
+                      : colors.border,
+                },
+              ]}
+              onPress={() => {
+                Haptics.selectionAsync();
+                setForm((f) => ({ ...f, category: cat }));
+              }}
+              scaleDown={0.92}
+            >
               <Text
                 style={[
-                  styles.quickChipText,
+                  styles.catChipText,
                   {
                     color:
-                      form.activityName === act
-                        ? colors.primaryForeground
-                        : colors.foreground,
+                      form.category === cat ? "#000" : colors.foreground,
                   },
                 ]}
               >
-                {act}
+                {cat}
               </Text>
             </AnimatedPressable>
           ))}
@@ -171,9 +215,7 @@ export default function LogScreen() {
               styles.input,
               {
                 backgroundColor: colors.card,
-                borderColor: errors.activityName
-                  ? colors.destructive
-                  : colors.border,
+                borderColor: errors.activityName ? colors.destructive : colors.border,
                 color: colors.foreground,
               },
             ]}
@@ -198,9 +240,7 @@ export default function LogScreen() {
                   styles.input,
                   {
                     backgroundColor: colors.card,
-                    borderColor: errors.duration
-                      ? colors.destructive
-                      : colors.border,
+                    borderColor: errors.duration ? colors.destructive : colors.border,
                     color: colors.foreground,
                   },
                 ]}
@@ -225,9 +265,7 @@ export default function LogScreen() {
                   styles.input,
                   {
                     backgroundColor: colors.card,
-                    borderColor: errors.caloriesBurned
-                      ? colors.destructive
-                      : colors.border,
+                    borderColor: errors.caloriesBurned ? colors.destructive : colors.border,
                     color: colors.foreground,
                   },
                 ]}
@@ -249,9 +287,7 @@ export default function LogScreen() {
         <AnimatedPressable
           style={[
             styles.submitBtn,
-            {
-              backgroundColor: submitting ? colors.secondary : colors.primary,
-            },
+            { backgroundColor: submitting ? colors.secondary : colors.primary },
           ]}
           onPress={handleSubmit}
           scaleDown={0.96}
@@ -302,7 +338,7 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 15,
     fontFamily: "Inter_400Regular",
-    marginBottom: 28,
+    marginBottom: 24,
   },
   successBanner: {
     alignItems: "center",
@@ -315,26 +351,54 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "Inter_600SemiBold",
   },
-  quickLabel: {
+  sectionLabel: {
     fontSize: 12,
     fontFamily: "Inter_500Medium",
     textTransform: "uppercase",
     letterSpacing: 0.8,
     marginBottom: 10,
   },
-  quickRow: {
+  presetsRow: {
+    gap: 10,
+    paddingRight: 20,
+    marginHorizontal: -20,
+    paddingHorizontal: 20,
+    marginBottom: 24,
+  },
+  presetCard: {
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 14,
+    gap: 4,
+    minWidth: 100,
+  },
+  presetDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginBottom: 2,
+  },
+  presetName: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+  },
+  presetMeta: {
+    fontSize: 11,
+    fontFamily: "Inter_400Regular",
+  },
+  categoryRow: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 8,
     marginBottom: 24,
   },
-  quickChip: {
+  catChip: {
     paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingVertical: 7,
     borderRadius: 20,
     borderWidth: 1,
   },
-  quickChipText: {
+  catChipText: {
     fontSize: 13,
     fontFamily: "Inter_500Medium",
   },
@@ -362,9 +426,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 12,
   },
-  halfField: {
-    flex: 1,
-  },
+  halfField: { flex: 1 },
   submitBtn: {
     alignItems: "center",
     justifyContent: "center",

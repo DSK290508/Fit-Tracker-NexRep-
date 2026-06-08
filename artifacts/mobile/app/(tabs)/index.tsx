@@ -12,6 +12,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AnimatedPressable } from "@/components/AnimatedPressable";
 import { StatCard } from "@/components/StatCard";
+import { StreakBanner } from "@/components/StreakBanner";
+import { WeeklyChart } from "@/components/WeeklyChart";
 import { WorkoutCard } from "@/components/WorkoutCard";
 import { useWorkouts } from "@/context/WorkoutsContext";
 import { useColors } from "@/hooks/useColors";
@@ -29,13 +31,16 @@ export default function DashboardScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { todayWorkouts, deleteWorkout, isLoading } = useWorkouts();
+  const {
+    todayWorkouts,
+    deleteWorkout,
+    isLoading,
+    streak,
+    weeklyData,
+    todayCalories,
+  } = useWorkouts();
 
-  const totalMinutes = todayWorkouts.reduce((sum, w) => sum + w.duration, 0);
-  const totalCalories = todayWorkouts.reduce(
-    (sum, w) => sum + w.caloriesBurned,
-    0
-  );
+  const totalMinutes = todayWorkouts.reduce((s, w) => s + w.duration, 0);
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
 
@@ -70,17 +75,23 @@ export default function DashboardScreen() {
             onPress={() => router.push("/(tabs)/log")}
             scaleDown={0.88}
           >
-            <Text style={[styles.addBtnText, { color: colors.primaryForeground }]}>
+            <Text
+              style={[styles.addBtnText, { color: colors.primaryForeground }]}
+            >
               +
             </Text>
           </AnimatedPressable>
         </View>
 
+        <StreakBanner streak={streak} todayCalories={todayCalories} />
+
         <View style={styles.statsRow}>
           <StatCard value={todayWorkouts.length} label="Workouts" accent />
           <StatCard value={totalMinutes} label="Minutes" />
-          <StatCard value={totalCalories} label="Calories" />
+          <StatCard value={todayCalories} label="Calories" />
         </View>
+
+        <WeeklyChart data={weeklyData} />
 
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
@@ -127,7 +138,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 24,
+    marginBottom: 16,
   },
   dateLabel: {
     fontSize: 13,
@@ -154,7 +165,7 @@ const styles = StyleSheet.create({
   statsRow: {
     flexDirection: "row",
     gap: 10,
-    marginBottom: 28,
+    marginBottom: 16,
   },
   sectionHeader: {
     flexDirection: "row",
@@ -175,7 +186,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: 16,
     borderWidth: 1,
-    paddingVertical: 48,
+    paddingVertical: 40,
     gap: 8,
   },
   emptyTitle: {
