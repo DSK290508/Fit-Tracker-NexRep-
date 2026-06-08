@@ -1,56 +1,14 @@
 import * as Haptics from "expo-haptics";
-import {
-  Activity,
-  Clock,
-  Droplet,
-  Heart,
-  MapPin,
-  TrendingUp,
-  Trash2,
-  Wind,
-  Zap,
-  type LucideIcon,
-} from "lucide-react-native";
 import React from "react";
-import {
-  Alert,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Alert, StyleSheet, Text, View } from "react-native";
 
+import { AnimatedPressable } from "@/components/AnimatedPressable";
 import { useColors } from "@/hooks/useColors";
 import { Workout } from "@/types/workout";
 
 interface WorkoutCardProps {
   workout: Workout;
   onDelete: (id: string) => void;
-}
-
-const ACTIVITY_ICONS: Record<string, LucideIcon> = {
-  running: Activity,
-  run: Activity,
-  cycling: Wind,
-  cycle: Wind,
-  bike: Wind,
-  swimming: Droplet,
-  swim: Droplet,
-  yoga: Heart,
-  weights: TrendingUp,
-  gym: TrendingUp,
-  walking: MapPin,
-  walk: MapPin,
-  hiit: Zap,
-  default: Activity,
-};
-
-function getActivityIcon(name: string): LucideIcon {
-  const lower = name.toLowerCase();
-  for (const key of Object.keys(ACTIVITY_ICONS)) {
-    if (lower.includes(key)) return ACTIVITY_ICONS[key];
-  }
-  return ACTIVITY_ICONS.default;
 }
 
 function formatTime(iso: string) {
@@ -60,7 +18,6 @@ function formatTime(iso: string) {
 
 export function WorkoutCard({ workout, onDelete }: WorkoutCardProps) {
   const colors = useColors();
-  const IconComponent = getActivityIcon(workout.activityName);
 
   const handleDelete = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -75,17 +32,14 @@ export function WorkoutCard({ workout, onDelete }: WorkoutCardProps) {
   };
 
   return (
-    <View
+    <AnimatedPressable
       style={[
         styles.card,
         { backgroundColor: colors.card, borderColor: colors.border },
       ]}
+      onPress={() => {}}
+      scaleDown={0.97}
     >
-      <View
-        style={[styles.iconWrap, { backgroundColor: colors.secondary + "55" }]}
-      >
-        <IconComponent size={20} color={colors.primary} />
-      </View>
       <View style={styles.content}>
         <Text
           style={[styles.name, { color: colors.foreground }]}
@@ -94,29 +48,29 @@ export function WorkoutCard({ workout, onDelete }: WorkoutCardProps) {
           {workout.activityName}
         </Text>
         <View style={styles.meta}>
-          <View style={styles.metaItem}>
-            <Clock size={12} color={colors.mutedForeground} />
-            <Text style={[styles.metaText, { color: colors.mutedForeground }]}>
-              {workout.duration} min
-            </Text>
-          </View>
-          <View style={styles.metaDot} />
-          <View style={styles.metaItem}>
-            <Zap size={12} color={colors.mutedForeground} />
-            <Text style={[styles.metaText, { color: colors.mutedForeground }]}>
-              {workout.caloriesBurned} kcal
-            </Text>
-          </View>
-          <View style={styles.metaDot} />
+          <Text style={[styles.metaText, { color: colors.mutedForeground }]}>
+            {workout.duration} min
+          </Text>
+          <Text style={[styles.metaDot, { color: colors.border }]}>·</Text>
+          <Text style={[styles.metaText, { color: colors.mutedForeground }]}>
+            {workout.caloriesBurned} kcal
+          </Text>
+          <Text style={[styles.metaDot, { color: colors.border }]}>·</Text>
           <Text style={[styles.metaText, { color: colors.mutedForeground }]}>
             {formatTime(workout.createdAt)}
           </Text>
         </View>
       </View>
-      <TouchableOpacity onPress={handleDelete} style={styles.deleteBtn} hitSlop={8}>
-        <Trash2 size={16} color={colors.mutedForeground} />
-      </TouchableOpacity>
-    </View>
+      <AnimatedPressable
+        onPress={handleDelete}
+        style={[styles.deleteBtn, { backgroundColor: colors.muted }]}
+        scaleDown={0.88}
+      >
+        <Text style={[styles.deleteBtnText, { color: colors.mutedForeground }]}>
+          ×
+        </Text>
+      </AnimatedPressable>
+    </AnimatedPressable>
   );
 }
 
@@ -125,21 +79,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderRadius: 14,
-    padding: 14,
+    padding: 16,
     borderWidth: 1,
     gap: 12,
     marginBottom: 10,
   },
-  iconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   content: {
     flex: 1,
-    gap: 4,
+    gap: 5,
   },
   name: {
     fontSize: 15,
@@ -150,22 +97,23 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6,
   },
-  metaItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 3,
-  },
   metaText: {
     fontSize: 12,
     fontFamily: "Inter_400Regular",
   },
   metaDot: {
-    width: 3,
-    height: 3,
-    borderRadius: 1.5,
-    backgroundColor: "#555",
+    fontSize: 12,
   },
   deleteBtn: {
-    padding: 4,
+    width: 30,
+    height: 30,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  deleteBtnText: {
+    fontSize: 20,
+    lineHeight: 22,
+    fontFamily: "Inter_400Regular",
   },
 });

@@ -1,17 +1,16 @@
 import * as Haptics from "expo-haptics";
-import { Check, CheckCircle } from "lucide-react-native";
 import React, { useRef, useState } from "react";
 import {
   Platform,
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { AnimatedPressable } from "@/components/AnimatedPressable";
 import { useWorkouts } from "@/context/WorkoutsContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -120,9 +119,8 @@ export default function LogScreen() {
               },
             ]}
           >
-            <CheckCircle size={18} color={colors.primary} />
             <Text style={[styles.successText, { color: colors.primary }]}>
-              Workout logged successfully!
+              Workout logged!
             </Text>
           </View>
         )}
@@ -132,7 +130,7 @@ export default function LogScreen() {
         </Text>
         <View style={styles.quickRow}>
           {QUICK_ACTIVITIES.map((act) => (
-            <TouchableOpacity
+            <AnimatedPressable
               key={act}
               style={[
                 styles.quickChip,
@@ -148,7 +146,7 @@ export default function LogScreen() {
                 setForm((f) => ({ ...f, activityName: act }));
                 setErrors((e) => ({ ...e, activityName: undefined }));
               }}
-              activeOpacity={0.7}
+              scaleDown={0.91}
             >
               <Text
                 style={[
@@ -163,7 +161,7 @@ export default function LogScreen() {
               >
                 {act}
               </Text>
-            </TouchableOpacity>
+            </AnimatedPressable>
           ))}
         </View>
 
@@ -248,7 +246,7 @@ export default function LogScreen() {
           </View>
         </View>
 
-        <TouchableOpacity
+        <AnimatedPressable
           style={[
             styles.submitBtn,
             {
@@ -256,14 +254,12 @@ export default function LogScreen() {
             },
           ]}
           onPress={handleSubmit}
-          activeOpacity={0.85}
-          disabled={submitting}
+          scaleDown={0.96}
         >
-          <Check size={20} color={colors.primaryForeground} />
           <Text style={[styles.submitText, { color: colors.primaryForeground }]}>
             {submitting ? "Saving..." : "Log Workout"}
           </Text>
-        </TouchableOpacity>
+        </AnimatedPressable>
       </KeyboardAwareScrollView>
     </View>
   );
@@ -309,9 +305,7 @@ const styles = StyleSheet.create({
     marginBottom: 28,
   },
   successBanner: {
-    flexDirection: "row",
     alignItems: "center",
-    gap: 10,
     padding: 14,
     borderRadius: 12,
     borderWidth: 1,
@@ -372,10 +366,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   submitBtn: {
-    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 10,
     paddingVertical: 16,
     borderRadius: 14,
     marginTop: 8,

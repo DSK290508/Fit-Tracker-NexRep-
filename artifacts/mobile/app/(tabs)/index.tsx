@@ -1,5 +1,4 @@
 import { useRouter } from "expo-router";
-import { Activity, Clock, Plus, Zap } from "lucide-react-native";
 import React from "react";
 import {
   ActivityIndicator,
@@ -7,11 +6,11 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { AnimatedPressable } from "@/components/AnimatedPressable";
 import { StatCard } from "@/components/StatCard";
 import { WorkoutCard } from "@/components/WorkoutCard";
 import { useWorkouts } from "@/context/WorkoutsContext";
@@ -66,24 +65,21 @@ export default function DashboardScreen() {
               Today
             </Text>
           </View>
-          <TouchableOpacity
+          <AnimatedPressable
             style={[styles.addBtn, { backgroundColor: colors.primary }]}
             onPress={() => router.push("/(tabs)/log")}
-            activeOpacity={0.8}
+            scaleDown={0.88}
           >
-            <Plus size={22} color={colors.primaryForeground} />
-          </TouchableOpacity>
+            <Text style={[styles.addBtnText, { color: colors.primaryForeground }]}>
+              +
+            </Text>
+          </AnimatedPressable>
         </View>
 
         <View style={styles.statsRow}>
-          <StatCard
-            icon="activity"
-            value={todayWorkouts.length}
-            label="Workouts"
-            accent
-          />
-          <StatCard icon="clock" value={totalMinutes} label="Minutes" />
-          <StatCard icon="zap" value={totalCalories} label="Calories" />
+          <StatCard value={todayWorkouts.length} label="Workouts" accent />
+          <StatCard value={totalMinutes} label="Minutes" />
+          <StatCard value={totalCalories} label="Calories" />
         </View>
 
         <View style={styles.sectionHeader}>
@@ -102,7 +98,6 @@ export default function DashboardScreen() {
               { backgroundColor: colors.card, borderColor: colors.border },
             ]}
           >
-            <Activity size={36} color={colors.mutedForeground} />
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
               No workouts yet
             </Text>
@@ -151,6 +146,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  addBtnText: {
+    fontSize: 28,
+    lineHeight: 32,
+    fontFamily: "Inter_400Regular",
+  },
   statsRow: {
     flexDirection: "row",
     gap: 10,
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     paddingVertical: 48,
-    gap: 10,
+    gap: 8,
   },
   emptyTitle: {
     fontSize: 16,

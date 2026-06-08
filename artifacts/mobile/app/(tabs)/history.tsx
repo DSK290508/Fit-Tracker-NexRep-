@@ -1,4 +1,3 @@
-import { Calendar, Clock, Zap } from "lucide-react-native";
 import React, { useMemo } from "react";
 import {
   ActivityIndicator,
@@ -90,7 +89,6 @@ export default function HistoryScreen() {
               { backgroundColor: colors.card, borderColor: colors.border },
             ]}
           >
-            <Calendar size={36} color={colors.mutedForeground} />
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
               No history yet
             </Text>
@@ -104,27 +102,11 @@ export default function HistoryScreen() {
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
               {section.title}
             </Text>
-            <View style={styles.sectionMeta}>
-              <Clock size={11} color={colors.mutedForeground} />
-              <Text
-                style={[
-                  styles.sectionMetaText,
-                  { color: colors.mutedForeground },
-                ]}
-              >
-                {section.totalMinutes} min
-              </Text>
-              <Text style={{ color: colors.border }}> · </Text>
-              <Zap size={11} color={colors.mutedForeground} />
-              <Text
-                style={[
-                  styles.sectionMetaText,
-                  { color: colors.mutedForeground },
-                ]}
-              >
-                {section.totalCalories} kcal
-              </Text>
-            </View>
+            <Text
+              style={[styles.sectionMeta, { color: colors.mutedForeground }]}
+            >
+              {section.totalMinutes} min · {section.totalCalories} kcal
+            </Text>
           </View>
         )}
         renderItem={({ item }) => (
@@ -158,11 +140,6 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_600SemiBold",
   },
   sectionMeta: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  sectionMetaText: {
     fontSize: 12,
     fontFamily: "Inter_400Regular",
   },
@@ -172,7 +149,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     paddingVertical: 48,
-    gap: 10,
+    gap: 8,
     marginTop: 20,
   },
   emptyTitle: {
